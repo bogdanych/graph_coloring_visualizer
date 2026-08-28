@@ -1,30 +1,30 @@
 #include <vector>
 #include <set>
 
-// Жадная раскраска
+
 std::vector<int> GreedySequental(std::vector<std::vector<int>>& graph) {
-    int n = graph.size();
-    std::vector<int> colors(n, -1); 
+    int n = graph.size(); // число вершин
+    std::vector<int> colors(n, -1); // массив цветов
 
     for (int vertex = 0; vertex < n; vertex++) {
 
-        std::vector<bool> available(n, 0); 
-        for (int j : graph[vertex]) { 
-            if (colors[j] != -1) 
-                available[colors[j]] = 1; 
+        std::vector<bool> available(n, 0); // массив допустимых значений цветов
+        for (int j : graph[vertex]) { //рассматриваем смежные вершины
+            if (colors[j] != -1) // если покрашена
+                available[colors[j]] = 1; // отмечаем цвет как занятый
         }
 
         int min_color = 0;
-        while (available[min_color] == 1) 
+        while (available[min_color] == 1) //находим минимальный не занятый цвет
             min_color++;
 
-        colors[vertex] = min_color; 
+        colors[vertex] = min_color; // присваиваем его текущей вершине
 
     }
     return colors;
 }
 
-// Эвристика со степенями насыщения
+
 std::vector<int> dsatur(std::vector<std::vector<int>>& graph) {
     int n = graph.size();
     std::vector<int> colors(n, -1);
@@ -76,12 +76,11 @@ std::vector<int> dsatur(std::vector<std::vector<int>>& graph) {
     return colors;
 }
 
-// Recrusive Large First
 std::vector<int> rlf_graph_coloring(std::vector<std::vector<int>>& graph) {
     int n = graph.size();
     std::vector<std::vector<bool>> adj(n, std::vector<bool>(n));
     for (int i = 0; i < n; i++) {
-        for (int j = 0; j < graph[i].size(); j++) {  
+        for (int j = 0; j < graph[i].size(); j++) {   // ← здесь graph[i].size(), а не graph.size()
             int neighbor = graph[i][j];
             adj[i][neighbor] = 1;
             adj[neighbor][i] = 1;
@@ -225,13 +224,15 @@ std::vector<int> rlf_graph_coloring(std::vector<std::vector<int>>& graph) {
 int best_colors;
 std::vector<int> best_solution;
 
-// классический backtrack
+
 void backtrack(int v, const std::vector<std::vector<int>>& edges,
                std::vector<int>& solution, int used) {
     int n = edges.size();
 
+    // Отсечение: если уже использовано не меньше текущего рекорда — дальше бесполезно
     if (used >= best_colors) return;
 
+    // Если все вершины раскрашены — обновляем рекорд
     if (v == n) {
         if (used < best_colors) {
             best_colors = used;
@@ -240,10 +241,10 @@ void backtrack(int v, const std::vector<std::vector<int>>& edges,
         return;
     }
 
-    
+    // 1) Пробуем присвоить вершине v уже существующие цвета (0 .. used-1)
     for (int c = 0; c < used; ++c) {
         bool conflict = false;
-
+        // Проверяем только уже раскрашенных соседей (индекс < v)
         for (int nb : edges[v]) {
             if (nb < v && solution[nb] == c) {
                 conflict = true;
@@ -252,17 +253,18 @@ void backtrack(int v, const std::vector<std::vector<int>>& edges,
         }
         if (!conflict) {
             solution[v] = c;
-            backtrack(v + 1, edges, solution, used); 
+            backtrack(v + 1, edges, solution, used); // used не меняется
             solution[v] = -1;
         }
     }
 
-
+    // 2) Пробуем ввести новый цвет (с номером used), если это может улучшить рекорд
     if (used + 1 < best_colors) {
         int new_color = used;
-
+        // Для нового цвета конфликтов быть не может, так как он нигде не использован
+        // (проверка не нужна, но для симметрии можно оставить)
         solution[v] = new_color;
-        backtrack(v + 1, edges, solution, used + 1);
+        backtrack(v + 1, edges, solution, used + 1); // увеличиваем used
         solution[v] = -1;
     }
 }
@@ -271,16 +273,16 @@ void backtrack(int v, const std::vector<std::vector<int>>& edges,
 
 std::vector<int> SimpleBacktrack(const std::vector<std::vector<int>>& edges) {
     int n = edges.size();
-    best_colors = n + 1;         
+    best_colors = n + 1;          // начальное значение больше возможного
     best_solution.clear();
-    std::vector<int> solution(n, -1); 
+    std::vector<int> solution(n, -1); // -1 означает "ещё не раскрашена"
 
     backtrack(0, edges, solution, 0);
     return best_solution;
 }
 
 
-// выбор следующей вершины согласно степени насыщения и степени вершины
+
 int next_vertex(const std::vector<std::vector<int>>& edges,
                 const std::vector<std::set<int>>& sat,
                 const std::vector<int>& solution) {
@@ -288,7 +290,7 @@ int next_vertex(const std::vector<std::vector<int>>& edges,
     int n = edges.size();
 
     for (int i = 0; i < n; ++i) {
-        if (solution[i] == -1) { 
+        if (solution[i] == -1) { // вершина ещё не раскрашена
             int sat_size = (int)sat[i].size();
             int edge_deg = (int)edges[i].size();
             if (sat_size > mx || (sat_size == mx && edge_deg > deg)) {
@@ -301,16 +303,17 @@ int next_vertex(const std::vector<std::vector<int>>& edges,
     return chosen;
 }
 
-// backtrack с эвристикой DSatur
+
 void dsatur_backtrack(int v,
                       const std::vector<std::vector<int>>& edges,
                       std::vector<int>& solution,
                       std::vector<std::set<int>>& sat,
                       int used,
                       int colored) {
+    // Отсечение: если использовано не меньше текущего рекорда – дальше нет смысла
     if (used >= best_colors) return;
     int n = edges.size();
-
+    // Все вершины раскрашены – обновляем рекорд и сохраняем решение
     if (colored == n) {
         if (used < best_colors) {
             best_colors = used;
@@ -319,33 +322,36 @@ void dsatur_backtrack(int v,
         return;
     }
 
-
+    // 1) Пробуем присвоить вершине v уже существующие цвета (0 .. used-1)
     for (int c = 0; c < used; ++c) {
         bool conflict = false;
         for (int nb : edges[v]) {
-            if (solution[nb] == c) {
+            if (solution[nb] == c) { // сосед уже имеет этот цвет – конфликт
                 conflict = true;
                 break;
             }
         }
         if (conflict) continue;
 
+        // Применяем цвет
         solution[v] = c;
-
+        // Обновляем sat для соседей (добавляем цвет c в их множества)
         for (int nb : edges[v]) {
             sat[nb].insert(c);
         }
 
+        // Выбираем следующую вершину по DSATUR
         int next = next_vertex(edges, sat, solution);
         dsatur_backtrack(next, edges, solution, sat, used, colored + 1);
 
+        // Откат (backtrack)
         for (int nb : edges[v]) {
             sat[nb].erase(c);
         }
         solution[v] = -1;
     }
 
-
+    // 2) Пробуем ввести новый цвет (с номером used), если это может улучшить рекорд
     if (used + 1 < best_colors) {
         int new_color = used;
         bool conflict = false;

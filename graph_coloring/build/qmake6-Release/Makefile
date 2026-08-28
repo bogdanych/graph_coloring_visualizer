@@ -1692,7 +1692,12 @@ mainwindow.o: ../../mainwindow.cpp ../../mainwindow.h \
 		../../../../Qt/6.11.1/gcc_64/include/QtWidgets/qdialog.h \
 		../../../../Qt/6.11.1/gcc_64/include/QtWidgets/qdialogbuttonbox.h \
 		../../../../Qt/6.11.1/gcc_64/include/QtCore/QRandomGenerator \
-		../../../../Qt/6.11.1/gcc_64/include/QtCore/qrandom.h
+		../../../../Qt/6.11.1/gcc_64/include/QtCore/qrandom.h \
+		../../../../Qt/6.11.1/gcc_64/include/QtWidgets/QStatusBar \
+		../../../../Qt/6.11.1/gcc_64/include/QtWidgets/qstatusbar.h \
+		../../../../Qt/6.11.1/gcc_64/include/QtCore/QElapsedTimer \
+		../../../../Qt/6.11.1/gcc_64/include/QtCore/qelapsedtimer.h \
+		../../../../Qt/6.11.1/gcc_64/include/QtCore/QSet
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o mainwindow.o ../../mainwindow.cpp
 
 node.o: ../../node.cpp ../../node.h \

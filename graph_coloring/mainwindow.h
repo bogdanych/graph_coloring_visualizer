@@ -20,9 +20,11 @@ public:
 private slots:
     void addNode();
     void addEdge();
+    void removeEdge();
     void applyColoring();
 
 private:
+    QStatusBar *statusBar;
     QGraphicsScene *scene;
     QGraphicsView *view;
     QComboBox *algorithmCombo;
