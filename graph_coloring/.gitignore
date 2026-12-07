@@ -1,0 +1,14 @@
+/build/
+/.qtcreator/
+/*.pro.user
+/*.pro.user.*
+
+# Generated build files
+/*.o
+/moc_*.cpp
+/moc_*.h
+/moc_predefs.h
+/ui_*.h
+/Makefile
+/Makefile.*
+/*.exe

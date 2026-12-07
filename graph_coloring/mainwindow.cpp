@@ -1,7 +1,7 @@
 #include "mainwindow.h"
 #include "node.h"
 #include "edge.h"
-#include "algorithms.cpp"
+#include "algorithms.h"
 #include <QGraphicsView>
 #include <QGraphicsScene>
 #include <QPushButton>
