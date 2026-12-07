@@ -1,5 +1,0 @@
-C:/Qt/proj/graph_coloring_visualizer/graph_coloring/build/Desktop_Qt_6_12_1_MinGW_64_bit_Release/CMakeFiles/graph_visualizer.dir
-C:/Qt/proj/graph_coloring_visualizer/graph_coloring/build/Desktop_Qt_6_12_1_MinGW_64_bit_Release/CMakeFiles/edit_cache.dir
-C:/Qt/proj/graph_coloring_visualizer/graph_coloring/build/Desktop_Qt_6_12_1_MinGW_64_bit_Release/CMakeFiles/rebuild_cache.dir
-C:/Qt/proj/graph_coloring_visualizer/graph_coloring/build/Desktop_Qt_6_12_1_MinGW_64_bit_Release/CMakeFiles/graph_visualizer_autogen_timestamp_deps.dir
-C:/Qt/proj/graph_coloring_visualizer/graph_coloring/build/Desktop_Qt_6_12_1_MinGW_64_bit_Release/CMakeFiles/graph_visualizer_autogen.dir
