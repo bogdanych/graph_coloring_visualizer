@@ -1,0 +1,18 @@
+# Qt Creator
+**/.qtcreator/
+*.pro.user
+*.pro.user.*
+CMakeLists.txt.user
+CMakeLists.txt.user.*
+
+# Build output
+**/build/
+**/build-*/
+*.o
+moc_*.cpp
+moc_*.h
+moc_predefs.h
+ui_*.h
+Makefile
+Makefile.*
+*.exe
