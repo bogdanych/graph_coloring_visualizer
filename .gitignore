@@ -8,7 +8,6 @@ CMakeLists.txt.user.*
 # Build output
 **/build/
 **/build-*/
-**/deploy/
 *.o
 moc_*.cpp
 moc_*.h
