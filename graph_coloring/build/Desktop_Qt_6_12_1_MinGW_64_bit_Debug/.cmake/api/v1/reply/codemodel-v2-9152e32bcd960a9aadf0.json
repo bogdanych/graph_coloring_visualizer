@@ -1,0 +1,78 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "graph_visualizer",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "graph_visualizer::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-graph_visualizer-Debug-20787eaa8047cd1d9c6f.json",
+					"name" : "graph_visualizer",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "graph_visualizer_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-graph_visualizer_autogen-Debug-45990749042d780cc59d.json",
+					"name" : "graph_visualizer_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "graph_visualizer_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-graph_visualizer_autogen_timestamp_deps-Debug-d47edb5f924f77250e99.json",
+					"name" : "graph_visualizer_autogen_timestamp_deps",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/Qt/proj/graph_coloring_visualizer/graph_coloring/build/Desktop_Qt_6_12_1_MinGW_64_bit_Debug",
+		"source" : "C:/Qt/proj/graph_coloring_visualizer/graph_coloring"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}
