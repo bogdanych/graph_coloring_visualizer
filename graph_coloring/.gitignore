@@ -1,4 +1,4 @@
-graph_coloring/build/
+/build/
 /.qtcreator/
 /*.pro.user
 /*.pro.user.*
