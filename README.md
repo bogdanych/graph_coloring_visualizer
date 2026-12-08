@@ -5,7 +5,8 @@ Qt-приложение для создания графов и визуализ
 
 Готовая версия находится в файле deploy.zip
 
-![Uploading image.png…]()
+<img width="1117" height="777" alt="image" src="https://github.com/user-attachments/assets/ffe38a86-1655-4bcf-888c-77165aaa73b4" />
+
 
 ## Требования
 
