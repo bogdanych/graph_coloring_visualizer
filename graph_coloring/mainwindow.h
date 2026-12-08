@@ -36,6 +36,7 @@ private:
     void rlfColoring();
     void simpleBacktrack();
     void dsaturBacktrack();
+    void mask_dp();
 };
 
 #endif

@@ -1,5 +1,6 @@
 #include <vector>
 #include <set>
+#include <climits>
 
 
 std::vector<int> GreedySequental(std::vector<std::vector<int>>& graph) {
@@ -410,3 +411,57 @@ std::vector<int> DsaturBacktrack(const std::vector<std::vector<int>>& edges) {
 }
 
 
+std::vector<int> Mask_dp(std::vector<std::vector<bool>>& adj) {
+    int n = (int)adj.size();
+    int N = 1 << n;
+
+    std::vector<int> X(N, INT_MAX);
+    std::vector<int> take(N, -1);
+    X[0] = 0;
+
+    std::vector<bool> isIndependent(N, true);
+    for (int mask = 0; mask < N; ++mask) {
+        for (int i = 0; i < n && isIndependent[mask]; ++i) {
+            if (!(mask & (1 << i))) continue;
+
+            for (int j = i + 1; j < n; ++j) {
+                if ((mask & (1 << j)) && adj[i][j]) {
+                    isIndependent[mask] = false;
+                    break;
+                }
+            }
+        }
+    }
+
+    for (int mask = 1; mask < N; ++mask) {
+        for (int sub = mask; sub; sub = (sub - 1) & mask) {
+            if (!isIndependent[sub]) continue;
+
+            int rest = mask ^ sub;
+            if (X[rest] != INT_MAX && X[rest] + 1 < X[mask]) {
+                X[mask] = X[rest] + 1;
+                take[mask] = sub;
+            }
+        }
+    }
+
+    std::vector<int> color(n, -1);
+
+    int mask = N - 1;
+    int currentColor = 0;
+
+    while (mask) {
+        int sub = take[mask];
+
+        for (int i = 0; i < n; ++i) {
+            if (sub & (1 << i)) {
+                color[i] = currentColor;
+            }
+        }
+
+        mask ^= sub;
+        ++currentColor;
+    }
+
+    return color;
+}

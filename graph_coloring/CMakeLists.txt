@@ -16,6 +16,7 @@ add_executable(graph_visualizer
     node.h
     edge.cpp
     edge.h
+    algorithms.h
     algorithms.cpp
 )
 

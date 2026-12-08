@@ -59,6 +59,7 @@ MainWindow::MainWindow(QWidget *parent)
     algorithmCombo->addItem("rlf");
     algorithmCombo->addItem("Перебор с возвратом");
     algorithmCombo->addItem("Перебор с возвратом c эвристикой DSatur");
+    algorithmCombo->addItem("Динамическое программирование по подмножествам");
 
 
     QPushButton *colorizeBtn = new QPushButton("Раскрасить");
@@ -174,6 +175,7 @@ void MainWindow::applyColoring()
     case 2: rlfColoring(); break;
     case 3: simpleBacktrack(); break;
     case 4: dsaturBacktrack(); break;
+    case 5: mask_dp(); break;
     default: break;
     }
 }
@@ -305,6 +307,37 @@ void MainWindow::dsaturBacktrack()
     }
 
     statusBar->showMessage(QString("Перебор с возвратом (DSatur): %1 цветов, время %2 нс")
+                               .arg(colorCount)
+                               .arg(elapsed));
+}
+
+
+void MainWindow::mask_dp() {
+    if (nodes.isEmpty()) return;
+
+    std::vector<std::vector<int>> lst = buildAdjacencyList(nodes);
+    int n = lst.size();
+    std::vector<std::vector<bool>> adj(n, std::vector<bool>(n));
+    for (int i=0;i<n;i++)
+        for (int j : lst[i])
+            adj[i][j] = true;
+    QElapsedTimer timer;
+    timer.start();
+
+    std::vector<int> colors = Mask_dp(adj);
+    qint64 elapsed = timer.nsecsElapsed();
+
+    for (int i = 0; i < nodes.size(); i++) {
+        nodes[i]->setNumber(colors[i] + 1);
+    }
+
+    int colorCount = 0;
+    if (!colors.empty()) {
+        int maxColor = *std::max_element(colors.begin(), colors.end());
+        colorCount = maxColor + 1;
+    }
+
+    statusBar->showMessage(QString("ДП по подмаскам: %1 цветов, время %2 нс")
                                .arg(colorCount)
                                .arg(elapsed));
 }
