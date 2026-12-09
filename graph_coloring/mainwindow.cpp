@@ -122,13 +122,6 @@ void MainWindow::addEdge()
         QMessageBox::warning(this, "Ошибка", "Нельзя соединить вершину саму с собой.");
         return;
     }
-    for (Edge* edge : source->edges()) {
-        Node* other = (edge->get_source() == source) ? edge->get_dest() : edge->get_source();
-        if (other == dest) {
-            QMessageBox::warning(this, "Ошибка", "Между этими вершинами уже есть ребро.");
-            return;
-        }
-    }
     Edge *edge = new Edge(source, dest);
     scene->addItem(edge);
 }
