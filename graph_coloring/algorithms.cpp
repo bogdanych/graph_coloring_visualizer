@@ -81,7 +81,7 @@ std::vector<int> rlf_graph_coloring(std::vector<std::vector<int>>& graph) {
     int n = graph.size();
     std::vector<std::vector<bool>> adj(n, std::vector<bool>(n));
     for (int i = 0; i < n; i++) {
-        for (int j = 0; j < graph[i].size(); j++) {   // ← здесь graph[i].size(), а не graph.size()
+        for (int j = 0; j < graph[i].size(); j++) {
             int neighbor = graph[i][j];
             adj[i][neighbor] = 1;
             adj[neighbor][i] = 1;
@@ -274,9 +274,9 @@ void backtrack(int v, const std::vector<std::vector<int>>& edges,
 
 std::vector<int> SimpleBacktrack(const std::vector<std::vector<int>>& edges) {
     int n = edges.size();
-    best_colors = n + 1;          // начальное значение больше возможного
+    best_colors = n + 1;
     best_solution.clear();
-    std::vector<int> solution(n, -1); // -1 означает "ещё не раскрашена"
+    std::vector<int> solution(n, -1);
 
     backtrack(0, edges, solution, 0);
     return best_solution;
