@@ -8,6 +8,7 @@
 class QGraphicsView;
 class QPushButton;
 class QComboBox;
+class QSpinBox;
 class Node;
 
 class MainWindow : public QMainWindow
@@ -22,14 +23,18 @@ private slots:
     void addEdge();
     void removeEdge();
     void applyColoring();
+    void generateRandomGraph();
 
 private:
     QStatusBar *statusBar;
     QGraphicsScene *scene;
     QGraphicsView *view;
     QComboBox *algorithmCombo;
+    QSpinBox *vertexCountSpin;
+    QSpinBox *edgeCountSpin;
     QList<Node*> nodes;
 
+    void clearGraph();
     void greedyColoring();
     void dsaturColoring();
     void randomColoring();
@@ -37,6 +42,7 @@ private:
     void simpleBacktrack();
     void dsaturBacktrack();
     void mask_dp();
+    void tabucol();
 };
 
 #endif

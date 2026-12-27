@@ -6,6 +6,8 @@
 #include <QGraphicsScene>
 #include <QPushButton>
 #include <QComboBox>
+#include <QSpinBox>
+#include <QLabel>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QMessageBox>
@@ -13,6 +15,9 @@
 #include <QStatusBar>
 #include <QElapsedTimer>
 #include <algorithm>
+#include <random>
+#include <utility>
+#include <vector>
 #include <QSet>
 
 std::vector<std::vector<int>> buildAdjacencyList(const QList<Node*>& nodes) {
@@ -41,7 +46,7 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
     scene = new QGraphicsScene(this);
-    scene->setSceneRect(-400, -300, 800, 600);
+    scene->setSceneRect(-300, -200, 600, 400);
 
     view = new QGraphicsView(scene);
     view->setRenderHint(QPainter::Antialiasing);
@@ -56,17 +61,32 @@ MainWindow::MainWindow(QWidget *parent)
     algorithmCombo = new QComboBox;
     algorithmCombo->addItem("Жадная раскраска");
     algorithmCombo->addItem("Алгоритм DSATUR");
-    algorithmCombo->addItem("rlf");
+    algorithmCombo->addItem("RLF");
+    algorithmCombo->addItem("TabuCol");
     algorithmCombo->addItem("Перебор с возвратом");
     algorithmCombo->addItem("Перебор с возвратом c эвристикой DSatur");
-    algorithmCombo->addItem("Динамическое программирование по подмножествам");
-
 
     QPushButton *colorizeBtn = new QPushButton("Раскрасить");
+
+    vertexCountSpin = new QSpinBox;
+    vertexCountSpin->setRange(1, 1000);
+    vertexCountSpin->setValue(5);
+    edgeCountSpin = new QSpinBox;
+    edgeCountSpin->setRange(0, 10000);
+    edgeCountSpin->setValue(5);
+    QPushButton *randomGraphBtn = new QPushButton("Создать случайный граф");
 
     connect(addNodeBtn, &QPushButton::clicked, this, &MainWindow::addNode);
     connect(addEdgeBtn, &QPushButton::clicked, this, &MainWindow::addEdge);
     connect(colorizeBtn, &QPushButton::clicked, this, &MainWindow::applyColoring);
+    connect(randomGraphBtn, &QPushButton::clicked, this, &MainWindow::generateRandomGraph);
+
+    QHBoxLayout *vertexLayout = new QHBoxLayout;
+    vertexLayout->addWidget(new QLabel("Вершин:"));
+    vertexLayout->addWidget(vertexCountSpin);
+    QHBoxLayout *edgeLayout = new QHBoxLayout;
+    edgeLayout->addWidget(new QLabel("Рёбер:"));
+    edgeLayout->addWidget(edgeCountSpin);
 
     QVBoxLayout *buttonLayout = new QVBoxLayout;
     buttonLayout->addWidget(addNodeBtn);
@@ -75,6 +95,10 @@ MainWindow::MainWindow(QWidget *parent)
     buttonLayout->addWidget(algorithmCombo);
     buttonLayout->addWidget(colorizeBtn);
     buttonLayout->addStretch();
+    buttonLayout->addLayout(vertexLayout);
+    buttonLayout->addLayout(edgeLayout);
+    buttonLayout->addWidget(randomGraphBtn);
+
 
     QHBoxLayout *mainLayout = new QHBoxLayout;
     mainLayout->addWidget(view, 1);
@@ -89,7 +113,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     statusBar->showMessage("Готово");
 
-    resize(900, 600);
+    resize(1000, 600);
     setWindowTitle("Визуализатор графов – раскраска");
 }
 
@@ -122,6 +146,7 @@ void MainWindow::addEdge()
         QMessageBox::warning(this, "Ошибка", "Нельзя соединить вершину саму с собой.");
         return;
     }
+
     for (Edge* edge : source->edges()) {
         Node* other = (edge->get_source() == source) ? edge->get_dest() : edge->get_source();
         if (other == dest) {
@@ -129,6 +154,7 @@ void MainWindow::addEdge()
             return;
         }
     }
+
     Edge *edge = new Edge(source, dest);
     scene->addItem(edge);
 }
@@ -173,6 +199,95 @@ void MainWindow::removeEdge()
     }
 }
 
+void MainWindow::clearGraph()
+{
+    // Сначала удаляем все рёбра (Edge сам добавляет/удаляет себя в списках вершин)
+    for (Node *node : nodes) {
+        const QList<Edge*> incident = node->edges(); // копия, т.к. список будет меняться
+        for (Edge *edge : incident) {
+            Node *other = (edge->get_source() == node) ? edge->get_dest() : edge->get_source();
+            if (other) {
+                other->removeEdge(edge);
+            }
+            node->removeEdge(edge);
+            scene->removeItem(edge);
+            delete edge;
+        }
+    }
+    for (Node *node : nodes) {
+        scene->removeItem(node);
+        delete node;
+    }
+    nodes.clear();
+    scene->clearSelection();
+}
+
+void MainWindow::generateRandomGraph()
+{
+    int n = vertexCountSpin->value();
+    int m = edgeCountSpin->value();
+    int maxEdges = n * (n - 1) / 2;
+
+    if (m > maxEdges) {
+        QMessageBox::warning(this, "Предупреждение",
+                             QString("Указано рёбер: %1, но для %2 вершин максимально возможно %3 рёбер.")
+                                 .arg(m).arg(n).arg(maxEdges));
+        return;
+    }
+
+    clearGraph();
+
+    // Располагаем вершины в случайных позициях (с попытками избежать наложений)
+    const qreal minDist = 40.0;
+    const int maxAttempts = 200;
+    for (int i = 0; i < n; ++i) {
+        Node *node = new Node;
+        qreal x = 0;
+        qreal y = 0;
+        for (int attempt = 0; attempt < maxAttempts; ++attempt) {
+            x = QRandomGenerator::global()->bounded(-300, 300);
+            y = QRandomGenerator::global()->bounded(-200, 200);
+            bool tooClose = false;
+            for (Node *existing : nodes) {
+                qreal dx = existing->pos().x() - x;
+                qreal dy = existing->pos().y() - y;
+                if (dx * dx + dy * dy < minDist * minDist) {
+                    tooClose = true;
+                    break;
+                }
+            }
+            if (!tooClose) {
+                break;
+            }
+        }
+        node->setPos(x, y);
+        scene->addItem(node);
+        nodes << node;
+    }
+
+    // Все возможные рёбра: n*(n-1)/2 пар (i, j), i < j
+    std::vector<std::pair<int, int>> possibleEdges;
+    possibleEdges.reserve(maxEdges);
+    for (int i = 0; i < n; ++i) {
+        for (int j = i + 1; j < n; ++j) {
+            possibleEdges.emplace_back(i, j);
+        }
+    }
+
+    std::mt19937 rng(std::random_device{}());
+    std::shuffle(possibleEdges.begin(), possibleEdges.end(), rng);
+
+    // Берём первые m рёбер из перемешанного списка
+    for (int k = 0; k < m; ++k) {
+        int i = possibleEdges[k].first;
+        int j = possibleEdges[k].second;
+        Edge *edge = new Edge(nodes[i], nodes[j]);
+        scene->addItem(edge);
+    }
+
+    statusBar->showMessage(QString("Создан случайный граф: %1 вершин, %2 рёбер").arg(n).arg(m));
+}
+
 void MainWindow::applyColoring()
 {
     int index = algorithmCombo->currentIndex();
@@ -180,9 +295,9 @@ void MainWindow::applyColoring()
     case 0: greedyColoring(); break;
     case 1: dsaturColoring(); break;
     case 2: rlfColoring(); break;
-    case 3: simpleBacktrack(); break;
-    case 4: dsaturBacktrack(); break;
-    case 5: mask_dp(); break;
+    case 3: tabucol(); break;
+    case 4: simpleBacktrack(); break;
+    case 5: dsaturBacktrack(); break;
     default: break;
     }
 }
@@ -319,19 +434,15 @@ void MainWindow::dsaturBacktrack()
 }
 
 
-void MainWindow::mask_dp() {
+
+void MainWindow::tabucol() {
     if (nodes.isEmpty()) return;
 
-    std::vector<std::vector<int>> lst = buildAdjacencyList(nodes);
-    int n = lst.size();
-    std::vector<std::vector<bool>> adj(n, std::vector<bool>(n));
-    for (int i=0;i<n;i++)
-        for (int j : lst[i])
-            adj[i][j] = true;
+    std::vector<std::vector<int>> adj = buildAdjacencyList(nodes);
     QElapsedTimer timer;
     timer.start();
 
-    std::vector<int> colors = Mask_dp(adj);
+    std::vector<int> colors = Tabucol(adj);
     qint64 elapsed = timer.nsecsElapsed();
 
     for (int i = 0; i < nodes.size(); i++) {
@@ -344,7 +455,7 @@ void MainWindow::mask_dp() {
         colorCount = maxColor + 1;
     }
 
-    statusBar->showMessage(QString("ДП по подмаскам: %1 цветов, время %2 нс")
+    statusBar->showMessage(QString("tabucol: %1 цветов, время %2 нс")
                                .arg(colorCount)
                                .arg(elapsed));
 }
