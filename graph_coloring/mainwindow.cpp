@@ -65,6 +65,7 @@ MainWindow::MainWindow(QWidget *parent)
     algorithmCombo->addItem("TabuCol");
     algorithmCombo->addItem("Перебор с возвратом");
     algorithmCombo->addItem("Перебор с возвратом c эвристикой DSatur");
+    algorithmCombo->addItem("ЦЛП");
 
     QPushButton *colorizeBtn = new QPushButton("Раскрасить");
 
@@ -290,172 +291,46 @@ void MainWindow::generateRandomGraph()
 
 void MainWindow::applyColoring()
 {
+    using Entry = std::pair<ColoringFunc, QString>;
+    const std::vector<Entry> algorithms = {
+        {GreedySequental, QString("Жадная раскраска")},
+        {dsatur, QString("DSATUR")},
+        {rlf_graph_coloring, QString("RLF")},
+        {Tabucol, QString("TabuCol")},
+        {SimpleBacktrack, QString("Перебор с возвратом")},
+        {DsaturBacktrack, QString("Перебор с возвратом (DSatur)")},
+        {ilp_coloring, QString("ЦЛП")}
+    };
+
     int index = algorithmCombo->currentIndex();
-    switch (index) {
-    case 0: greedyColoring(); break;
-    case 1: dsaturColoring(); break;
-    case 2: rlfColoring(); break;
-    case 3: tabucol(); break;
-    case 4: simpleBacktrack(); break;
-    case 5: dsaturBacktrack(); break;
-    default: break;
+    if (index >= 0 && index < (int)algorithms.size()) {
+        runColoring(algorithms[index].first, algorithms[index].second);
     }
 }
 
-
-
-void MainWindow::greedyColoring() {
-    if (nodes.isEmpty()) return;
-
-    std::vector<std::vector<int>> adj = buildAdjacencyList(nodes);
-    QElapsedTimer timer;
-    timer.start();
-
-    std::vector<int> colors = GreedySequental(adj);
-    qint64 elapsed = timer.nsecsElapsed();
-
-    for (int i = 0; i < nodes.size(); i++) {
-        nodes[i]->setNumber(colors[i] + 1);
-    }
-
-    int colorCount = 0;
-    if (!colors.empty()) {
-        int maxColor = *std::max_element(colors.begin(), colors.end());
-        colorCount = maxColor + 1;
-    }
-
-    statusBar->showMessage(QString("Жадная раскраска: %1 цветов, время %2 нс")
-                               .arg(colorCount)
-                               .arg(elapsed));
-}
-
-void MainWindow::dsaturColoring()
+void MainWindow::runColoring(ColoringFunc func, const QString& name)
 {
-    if (nodes.isEmpty()) return;
+    if (nodes.isEmpty() || !func) return;
 
     std::vector<std::vector<int>> adj = buildAdjacencyList(nodes);
     QElapsedTimer timer;
     timer.start();
 
-    std::vector<int> colors = dsatur(adj);
+    std::vector<int> colors = func(adj);
     qint64 elapsed = timer.nsecsElapsed();
+
+    if (colors.size() != (size_t)nodes.size()) {
+        statusBar->showMessage(name + ": не удалось найти раскраску");
+        return;
+    }
 
     for (int i = 0; i < nodes.size(); i++) {
         nodes[i]->setNumber(colors[i] + 1);
     }
 
-    int colorCount = 0;
-    if (!colors.empty()) {
-        int maxColor = *std::max_element(colors.begin(), colors.end());
-        colorCount = maxColor + 1;
-    }
-
-    statusBar->showMessage(QString("DSATUR: %1 цветов, время %2 нс")
-                               .arg(colorCount)
-                               .arg(elapsed));
-}
-
-void MainWindow::rlfColoring()
-{
-    if (nodes.isEmpty()) return;
-
-    std::vector<std::vector<int>> adj = buildAdjacencyList(nodes);
-    QElapsedTimer timer;
-    timer.start();
-
-    std::vector<int> colors = rlf_graph_coloring(adj);
-    qint64 elapsed = timer.nsecsElapsed();
-
-    for (int i = 0; i < nodes.size(); i++) {
-        nodes[i]->setNumber(colors[i] + 1);
-    }
-
-    int colorCount = 0;
-    if (!colors.empty()) {
-        int maxColor = *std::max_element(colors.begin(), colors.end());
-        colorCount = maxColor + 1;
-    }
-
-    statusBar->showMessage(QString("RLF: %1 цветов, время %2 нс")
-                               .arg(colorCount)
-                               .arg(elapsed));
-}
-
-void MainWindow::simpleBacktrack()
-{
-    if (nodes.isEmpty()) return;
-
-    std::vector<std::vector<int>> adj = buildAdjacencyList(nodes);
-    QElapsedTimer timer;
-    timer.start();
-
-    std::vector<int> colors = SimpleBacktrack(adj);
-    qint64 elapsed = timer.nsecsElapsed();
-
-    for (int i = 0; i < nodes.size(); i++) {
-        nodes[i]->setNumber(colors[i] + 1);
-    }
-
-    int colorCount = 0;
-    if (!colors.empty()) {
-        int maxColor = *std::max_element(colors.begin(), colors.end());
-        colorCount = maxColor + 1;
-    }
-
-    statusBar->showMessage(QString("Перебор с возвратом: %1 цветов, время %2 нс")
-                               .arg(colorCount)
-                               .arg(elapsed));
-}
-
-void MainWindow::dsaturBacktrack()
-{
-    if (nodes.isEmpty()) return;
-
-    std::vector<std::vector<int>> adj = buildAdjacencyList(nodes);
-    QElapsedTimer timer;
-    timer.start();
-
-    std::vector<int> colors = DsaturBacktrack(adj);
-    qint64 elapsed = timer.nsecsElapsed();
-
-    for (int i = 0; i < nodes.size(); i++) {
-        nodes[i]->setNumber(colors[i] + 1);
-    }
-
-    int colorCount = 0;
-    if (!colors.empty()) {
-        int maxColor = *std::max_element(colors.begin(), colors.end());
-        colorCount = maxColor + 1;
-    }
-
-    statusBar->showMessage(QString("Перебор с возвратом (DSatur): %1 цветов, время %2 нс")
-                               .arg(colorCount)
-                               .arg(elapsed));
-}
-
-
-
-void MainWindow::tabucol() {
-    if (nodes.isEmpty()) return;
-
-    std::vector<std::vector<int>> adj = buildAdjacencyList(nodes);
-    QElapsedTimer timer;
-    timer.start();
-
-    std::vector<int> colors = Tabucol(adj);
-    qint64 elapsed = timer.nsecsElapsed();
-
-    for (int i = 0; i < nodes.size(); i++) {
-        nodes[i]->setNumber(colors[i] + 1);
-    }
-
-    int colorCount = 0;
-    if (!colors.empty()) {
-        int maxColor = *std::max_element(colors.begin(), colors.end());
-        colorCount = maxColor + 1;
-    }
-
-    statusBar->showMessage(QString("tabucol: %1 цветов, время %2 нс")
+    int colorCount = *std::max_element(colors.begin(), colors.end()) + 1;
+    statusBar->showMessage(QString("%1: %2 цветов, время %3 нс")
+                               .arg(name)
                                .arg(colorCount)
                                .arg(elapsed));
 }

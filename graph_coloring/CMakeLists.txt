@@ -20,4 +20,16 @@ add_executable(graph_visualizer
     algorithms.cpp
 )
 
-target_link_libraries(graph_visualizer PRIVATE Qt6::Widgets)
+target_link_libraries(graph_visualizer PRIVATE Qt6::Widgets highs::highs)
+
+
+
+set(FAST_BUILD ON CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_EXTRAS_LIB OFF CACHE BOOL "" FORCE)
+set(BUILD_CXX_EXE OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_CXX_EXAMPLE OFF CACHE BOOL "" FORCE)
+
+add_subdirectory(third_party/HiGHS)

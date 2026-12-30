@@ -4,10 +4,11 @@
 #include <random>
 #include <algorithm>
 #include <cstdint>
+#include "Highs.h"
 
 
 
-std::vector<int> GreedySequental(std::vector<std::vector<int>>& graph) {
+std::vector<int> GreedySequental(const std::vector<std::vector<int>>& graph) {
     int n = graph.size(); // число вершин
     std::vector<int> colors(n, -1); // массив цветов
 
@@ -30,7 +31,7 @@ std::vector<int> GreedySequental(std::vector<std::vector<int>>& graph) {
 }
 
 
-std::vector<int> dsatur(std::vector<std::vector<int>>& graph) {
+std::vector<int> dsatur(const std::vector<std::vector<int>>& graph) {
     int n = graph.size();
     std::vector<int> colors(n, -1);
 
@@ -81,7 +82,7 @@ std::vector<int> dsatur(std::vector<std::vector<int>>& graph) {
     return colors;
 }
 
-std::vector<int> rlf_graph_coloring(std::vector<std::vector<int>>& graph) {
+std::vector<int> rlf_graph_coloring(const std::vector<std::vector<int>>& graph) {
     int n = graph.size();
     std::vector<std::vector<bool>> adj(n, std::vector<bool>(n));
     for (int i = 0; i < n; i++) {
@@ -289,14 +290,17 @@ std::vector<int> SimpleBacktrack(const std::vector<std::vector<int>>& edges) {
 
 
 int next_vertex(const std::vector<std::vector<int>>& edges,
-                const std::vector<std::set<int>>& sat,
+                const std::vector<std::vector<int>>& sat,
                 const std::vector<int>& solution) {
     int mx = -1, chosen = -1, deg = -1;
     int n = edges.size();
 
     for (int i = 0; i < n; ++i) {
         if (solution[i] == -1) { // вершина ещё не раскрашена
-            int sat_size = (int)sat[i].size();
+            int sat_size = 0;
+            for (int c = 0; c < n; ++c) {
+                if (sat[i][c] > 0) sat_size++;
+            }
             int edge_deg = (int)edges[i].size();
             if (sat_size > mx || (sat_size == mx && edge_deg > deg)) {
                 mx = sat_size;
@@ -312,7 +316,7 @@ int next_vertex(const std::vector<std::vector<int>>& edges,
 void dsatur_backtrack(int v,
                       const std::vector<std::vector<int>>& edges,
                       std::vector<int>& solution,
-                      std::vector<std::set<int>>& sat,
+                      std::vector<std::vector<int>>& sat,
                       int used,
                       int colored) {
     // Отсечение: если использовано не меньше текущего рекорда – дальше нет смысла
@@ -340,18 +344,19 @@ void dsatur_backtrack(int v,
 
         // Применяем цвет
         solution[v] = c;
-        // Обновляем sat для соседей (добавляем цвет c в их множества)
+        // Увеличиваем счётчики цвета c у соседей
         for (int nb : edges[v]) {
-            sat[nb].insert(c);
+            sat[nb][c]++;
         }
 
         // Выбираем следующую вершину по DSATUR
         int next = next_vertex(edges, sat, solution);
         dsatur_backtrack(next, edges, solution, sat, used, colored + 1);
 
-        // Откат (backtrack)
+        // Откат: уменьшаем счётчики, цвет исчезнет только когда не останется
+        // других раскрашенных соседей этого цвета
         for (int nb : edges[v]) {
-            sat[nb].erase(c);
+            sat[nb][c]--;
         }
         solution[v] = -1;
     }
@@ -369,14 +374,14 @@ void dsatur_backtrack(int v,
         if (!conflict) {
             solution[v] = new_color;
             for (int nb : edges[v]) {
-                sat[nb].insert(new_color);
+                sat[nb][new_color]++;
             }
 
             int next = next_vertex(edges, sat, solution);
             dsatur_backtrack(next, edges, solution, sat, used + 1, colored + 1);
 
             for (int nb : edges[v]) {
-                sat[nb].erase(new_color);
+                sat[nb][new_color]--;
             }
             solution[v] = -1;
         }
@@ -387,11 +392,12 @@ void dsatur_backtrack(int v,
 
 std::vector<int> DsaturBacktrack(const std::vector<std::vector<int>>& edges) {
     int n = (int)edges.size();
+    if (n == 0) return {};
     best_colors = n + 1;
     best_solution.clear();
 
     std::vector<int> solution(n, -1);
-    std::vector<std::set<int>> sat(n);
+    std::vector<std::vector<int>> sat(n, std::vector<int>(n, 0));
 
 
     int start = 0;
@@ -405,7 +411,7 @@ std::vector<int> DsaturBacktrack(const std::vector<std::vector<int>>& edges) {
 
     solution[start] = 0;
     for (int nb : edges[start]) {
-        sat[nb].insert(0);
+        sat[nb][0]++;
     }
 
     int next = next_vertex(edges, sat, solution);
@@ -581,8 +587,8 @@ static bool tabucolRunK(const std::vector<std::vector<int>>& adj,
 }
 
 std::vector<int> Tabucol(const std::vector<std::vector<int>>& adj,
-                         int nbmax = 200000,
-                         int tabuTenure = 7)
+                         int nbmax,
+                         int tabuTenure)
 {
     int n = (int)adj.size();
 
@@ -619,6 +625,11 @@ std::vector<int> Tabucol(const std::vector<std::vector<int>>& adj,
     return bestOverallColors;
 }
 
+std::vector<int> Tabucol(const std::vector<std::vector<int>>& adj)
+{
+    return Tabucol(adj, 200000, 7);
+}
+
 // Поиск правильной k-раскраски с фиксированным числом цветов k
 // (одно ядро TABUCOL; используется в экспериментах по подбору параметров).
 std::vector<int> TabucolFixedK(const std::vector<std::vector<int>>& adj,
@@ -640,3 +651,136 @@ std::vector<int> TabucolFixedK(const std::vector<std::vector<int>>& adj,
     return {};
 }
 
+std::vector<int> ilp_coloring(const std::vector<std::vector<int>>& adj) {
+    const int n = (int)adj.size();
+    if (n == 0) return {};
+
+    int deg = 0;
+    for (int i = 0; i < n; i++)
+        deg = std::max(deg, (int)adj[i].size());
+    const int K = deg + 1;
+
+    std::vector<std::vector<std::pair<int, int>>> edge_adj(n);
+    int m = 0;
+    std::vector<std::pair<int, int>> edges;
+    for (int u = 0; u < n; ++u) {
+        for (int v : adj[u]) {
+            if (u < v) edges.push_back({u, v});
+        }
+    }
+    m = (int)edges.size();
+    for (int e = 0; e < m; ++e) {
+        int u = edges[e].first, v = edges[e].second;
+        edge_adj[u].push_back({v, e});
+        edge_adj[v].push_back({u, e});
+    }
+
+    const int num_x = n * K;
+    const int num_col = num_x + K;
+
+    const int rows_assign = n;
+    const int rows_edges = m * K;
+    const int rows_link = n * K;
+    const int rows_cut = std::max(0, K - 1);
+    const int num_row = rows_assign + rows_edges + rows_link + rows_cut;
+
+    HighsModel model;
+    model.lp_.num_col_ = num_col;
+    model.lp_.num_row_ = num_row;
+    model.lp_.sense_ = ObjSense::kMinimize;
+
+    model.lp_.col_cost_.assign(num_col, 0.0);
+    for (int c = 0; c < K; ++c) model.lp_.col_cost_[num_x + c] = 1.0;
+
+    model.lp_.col_lower_.assign(num_col, 0.0);
+    model.lp_.col_upper_.assign(num_col, 1.0);
+
+    model.lp_.row_lower_.assign(num_row, -1e30);
+    model.lp_.row_upper_.assign(num_row, 1e30);
+
+    for (int v = 0; v < n; ++v) {
+        model.lp_.row_lower_[v] = 1.0;
+        model.lp_.row_upper_[v] = 1.0;
+    }
+    for (int e = 0; e < m; ++e)
+        for (int c = 0; c < K; ++c)
+            model.lp_.row_upper_[rows_assign + e * K + c] = 1.0;
+    for (int v = 0; v < n; ++v)
+        for (int c = 0; c < K; ++c)
+            model.lp_.row_upper_[rows_assign + rows_edges + v * K + c] = 0.0;
+    for (int c = 0; c + 1 < K; ++c) {
+        int row = rows_assign + rows_edges + rows_link + c;
+        model.lp_.row_lower_[row] = 0.0;
+        model.lp_.row_upper_[row] = 1e30;
+    }
+
+    model.lp_.a_matrix_.format_ = MatrixFormat::kColwise;
+    HighsSparseMatrix& A = model.lp_.a_matrix_;
+    A.start_.clear();
+    A.index_.clear();
+    A.value_.clear();
+    A.start_.push_back(0);
+
+    for (int v = 0; v < n; ++v) {
+        for (int c = 0; c < K; ++c) {
+            A.index_.push_back(v);
+            A.value_.push_back(1.0);
+            for (size_t k = 0; k < edge_adj[v].size(); ++k) {
+                int e = edge_adj[v][k].second;
+                A.index_.push_back(rows_assign + e * K + c);
+                A.value_.push_back(1.0);
+            }
+            A.index_.push_back(rows_assign + rows_edges + v * K + c);
+            A.value_.push_back(1.0);
+            A.start_.push_back((int)A.index_.size());
+        }
+    }
+    for (int c = 0; c < K; ++c) {
+        for (int v = 0; v < n; ++v) {
+            A.index_.push_back(rows_assign + rows_edges + v * K + c);
+            A.value_.push_back(-1.0);
+        }
+        if (c + 1 < K) {
+            A.index_.push_back(rows_assign + rows_edges + rows_link + c);
+            A.value_.push_back(1.0);
+        }
+        if (c > 0) {
+            A.index_.push_back(rows_assign + rows_edges + rows_link + (c - 1));
+            A.value_.push_back(-1.0);
+        }
+        A.start_.push_back((int)A.index_.size());
+    }
+
+    model.lp_.integrality_.assign(num_col, HighsVarType::kInteger);
+
+    Highs highs;
+    highs.setOptionValue("output_flag", false);
+    highs.setOptionValue("mip_rel_gap", 0.0);
+
+    if (highs.passModel(model) != HighsStatus::kOk) return {};
+    if (highs.run() != HighsStatus::kOk) return {};
+
+    HighsModelStatus status = highs.getModelStatus();
+    if (status != HighsModelStatus::kOptimal && status != HighsModelStatus::kTimeLimit) {
+        return {};
+    }
+    if (highs.getInfo().primal_solution_status != kSolutionStatusFeasible) return {};
+
+    const std::vector<double>& values = highs.getSolution().col_value;
+    if ((int)values.size() < num_x) return {};
+
+    std::vector<int> colors(n, -1);
+    for (int v = 0; v < n; ++v) {
+        int best_c = 0;
+        double best_val = values[v * K];
+        for (int c = 1; c < K; ++c) {
+            double val = values[v * K + c];
+            if (val > best_val) {
+                best_val = val;
+                best_c = c;
+            }
+        }
+        colors[v] = best_c;
+    }
+    return colors;
+}

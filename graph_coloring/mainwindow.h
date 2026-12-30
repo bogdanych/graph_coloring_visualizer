@@ -4,11 +4,13 @@
 #include <QMainWindow>
 #include <QGraphicsScene>
 #include <QList>
+#include <vector>
 
 class QGraphicsView;
 class QPushButton;
 class QComboBox;
 class QSpinBox;
+class QString;
 class Node;
 
 class MainWindow : public QMainWindow
@@ -34,15 +36,10 @@ private:
     QSpinBox *edgeCountSpin;
     QList<Node*> nodes;
 
+    using ColoringFunc = std::vector<int> (*)(const std::vector<std::vector<int>>&);
+
     void clearGraph();
-    void greedyColoring();
-    void dsaturColoring();
-    void randomColoring();
-    void rlfColoring();
-    void simpleBacktrack();
-    void dsaturBacktrack();
-    void mask_dp();
-    void tabucol();
+    void runColoring(ColoringFunc func, const QString& name);
 };
 
 #endif
